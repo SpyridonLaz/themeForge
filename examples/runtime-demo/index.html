@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>theme-runtime demo</title>
+<link rel="stylesheet" href="themes.css">
+<style>
+  body { margin: 0; background: var(--bg); color: var(--tx); font: var(--font-size-body, 13px)/1.4 var(--font, system-ui); }
+  header { display: flex; gap: 16px; align-items: center; padding: 10px 16px; background: var(--p1); border-bottom: 1px solid var(--ln); }
+  header h1 { font-size: 15px; margin: 0; flex: 1; }
+  theme-picker { display: flex; gap: 12px; }
+  theme-picker label { display: flex; gap: 6px; align-items: center; color: var(--mu); }
+  select, button, textarea { font: inherit; color: var(--tx); background: var(--p2); border: 1px solid var(--ln); border-radius: var(--radius-control, 0); }
+  select, button { height: var(--control-height-md, 28px); padding: 0 8px; }
+  main { padding: 16px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .card { background: var(--p1); border: 1px solid var(--ln); border-radius: var(--radius-surface, 0); padding: 12px; box-shadow: var(--shadow-card, none); }
+  .card h2 { margin: 0 0 8px; font-size: var(--font-size-label, 11px); text-transform: var(--label-case, none); letter-spacing: var(--label-tracking, 0); color: var(--mu); }
+  .pri { background: var(--ac); border-color: var(--ac); color: var(--onac); }
+  .row { display: flex; align-items: center; gap: 8px; height: var(--size-row, 24px); padding: 0 6px; }
+  .row.sel { background: var(--sel); box-shadow: var(--row-selected-marker, none); }
+  .ok { color: var(--ok); } .wa { color: var(--wa); } .er { color: var(--er); }
+  textarea { width: 100%; box-sizing: border-box; height: 90px; font-family: var(--mono, monospace); font-size: 11px; }
+  #state { font-family: var(--mono, monospace); color: var(--mu2); }
+</style>
+</head>
+<body>
+<header><h1>theme-runtime demo</h1><theme-picker density></theme-picker></header>
+<main>
+  <section class="card"><h2>Buttons</h2><button>Default</button> <button class="pri">Primary</button></section>
+  <section class="card"><h2>List</h2>
+    <div class="row"><span class="ok">A</span> usage.md</div>
+    <div class="row sel"><span class="wa">M</span> app.js</div>
+    <div class="row"><span class="er">D</span> old.txt</div>
+  </section>
+  <section class="card"><h2>Import a user theme</h2>
+    <textarea id="css">:root { --ac: #b0306a; --acx: #b0306a; --onac: #ffffff; }
+[data-theme="dark"] { --ac: #f06aa8; --acx: #f06aa8; --onac: #1a0610; }</textarea>
+    <button id="add">Add as "Rose"</button> <button id="rm">Remove</button>
+    <p id="msg"></p>
+  </section>
+  <section class="card"><h2>State</h2><p id="state"></p></section>
+</main>
+<script type="module">
+  import { createThemeRuntime } from '../../js/runtime.js';
+  import { defineThemePicker } from '../../js/picker.js';
+  const manifest = await (await fetch('themes.json')).json();
+  const rt = createThemeRuntime({ manifest, storageKey: 'theme-runtime-demo' });
+  defineThemePicker(rt);
+  const show = () => { document.getElementById('state').textContent = JSON.stringify(rt.get()); };
+  rt.onChange(show); show();
+  document.getElementById('add').onclick = () => {
+    try {
+      const r = rt.addUserTheme({ id: 'rose', label: 'Rose (user)', base: rt.get().theme === 'rose' ? undefined : rt.get().theme, css: document.getElementById('css').value });
+      document.getElementById('msg').textContent = `accepted ${r.accepted}, rejected ${r.rejected.join(', ') || 'none'}`;
+      rt.setTheme('rose');
+    } catch (e) { document.getElementById('msg').textContent = e.message; }
+  };
+  document.getElementById('rm').onclick = () => rt.removeUserTheme('rose');
+</script>
+</body>
+</html>

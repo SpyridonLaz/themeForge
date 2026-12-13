@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "default": "crisp-indigo",
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "densities": [
+    "compact",
+    "comfortable",
+    "spacious"
+  ],
+  "themes": [
+    {
+      "id": "crisp-indigo",
+      "label": "Crisp Indigo",
+      "description": "Crisp (refined), indigo: colours from the editor export current.tokens.css (backgrounds, console and terminal stay Crisp).",
+      "swatches": {
+        "light": [
+          "#f3f5f8",
+          "#ffffff",
+          "#1a1c23",
+          "#354fb6"
+        ],
+        "dark": [
+          "#090a0d",
+          "#0f1115",
+          "#e5e6eb",
+          "#657bd2"
+        ]
+      }
+    },
+    {
+      "id": "warm-graphite",
+      "label": "Warm Graphite",
+      "description": "Soft and roomy: warm greys, amber accent, floating rounded panels on the canvas, pill chips and tabs, serif titles and numbers, sentence-case labels, round icon strokes, soft card shadows, taller rows.",
+      "swatches": {
+        "light": [
+          "#ebe7e1",
+          "#fdfcfa",
+          "#1f1c18",
+          "#a8560f"
+        ],
+        "dark": [
+          "#0e0d0c",
+          "#181715",
+          "#ece8e1",
+          "#e0883a"
+        ]
+      }
+    },
+    {
+      "id": "deep-teal",
+      "label": "Deep Teal",
+      "description": "Bold and technical: blue-black with teal, condensed DIN-style headings and wide-tracked labels, uppercase buttons, accent-topped cards, thick underline tabs, strong selection bar, heavier icons.",
+      "swatches": {
+        "light": [
+          "#ecf1f2",
+          "#fcfefe",
+          "#142023",
+          "#0f7d70"
+        ],
+        "dark": [
+          "#0b1114",
+          "#10181c",
+          "#e2eef0",
+          "#2bb3a0"
+        ]
+      }
+    },
+    {
+      "id": "slate",
+      "label": "Slate Blue (original)",
+      "description": "Shape, type, depth and layout tokens; defaults equal the shipped app.",
+      "swatches": {
+        "light": [
+          "#edeef2",
+          "#fdfefe",
+          "#1a1c23",
+          "#354fb6"
+        ],
+        "dark": [
+          "#0f1015",
+          "#15171e",
+          "#e5e6eb",
+          "#657bd2"
+        ]
+      }
+    }
+  ],
+  "vars": [
+    "--bg",
+    "--p1",
+    "--p2",
+    "--p3",
+    "--ln",
+    "--ln2",
+    "--tx",
+    "--mu",
+    "--mu2",
+    "--ac",
+    "--acx",
+    "--acf",
+    "--sel",
+    "--onac",
+    "--ok",
+    "--wa",
+    "--er",
+    "--addb",
+    "--addt",
+    "--delb",
+    "--delt",
+    "--mo",
+    "--mt",
+    "--mx",
+    "--mb",
+    "--term",
+    "--g0",
+    "--g1",
+    "--g2",
+    "--g3",
+    "--g4",
+    "--g5",
+    "--g6",
+    "--g7",
+    "--tfg",
+    "--tsel",
+    "--font",
+    "--mono",
+    "--lh",
+    "--radius-control",
+    "--radius-chip",
+    "--radius-surface",
+    "--radius-overlay",
+    "--radius-tab",
+    "--radius-row",
+    "--radius-pane",
+    "--radius-logo",
+    "--font-family-display",
+    "--font-family-label",
+    "--font-size-micro",
+    "--font-size-2xs",
+    "--font-size-meta",
+    "--font-size-label",
+    "--font-size-button",
+    "--font-weight-strong",
+    "--font-weight-heavy",
+    "--font-weight-display",
+    "--font-weight-button",
+    "--font-line-height-body",
+    "--label-case",
+    "--label-tracking",
+    "--button-case",
+    "--button-tracking",
+    "--border-width",
+    "--focus-width",
+    "--focus-offset",
+    "--icon-stroke",
+    "--icon-cap",
+    "--icon-join",
+    "--shadow-card",
+    "--tab-indicator",
+    "--tab-active-bg",
+    "--tab-gap",
+    "--tab-inset",
+    "--tab-divider",
+    "--row-selected-marker",
+    "--row-inset",
+    "--pane-header-bg",
+    "--group-bg",
+    "--group-border",
+    "--layout-gutter",
+    "--layout-pane-divider",
+    "--layout-pane-shadow",
+    "--font-size-sm",
+    "--font-size-body",
+    "--font-size-title",
+    "--font-size-kpi",
+    "--control-border",
+    "--control-height-md",
+    "--control-height-sm",
+    "--size-row",
+    "--size-pane-header",
+    "--size-tabs",
+    "--size-toolbar",
+    "--size-appbar",
+    "--size-statusbar"
+  ]
+}
