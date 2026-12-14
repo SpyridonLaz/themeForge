@@ -149,14 +149,20 @@ class HomeTests(unittest.TestCase):
         return os.path.normcase(os.path.abspath(p))
 
     def test_home_is_the_config_folder(self):
-        for folder in ("themeforge", "theme-builder", "custom"):
+        for folder in ("themeforge", "theme-builder", "ThemeForge", "Theme-Builder"):
             with self.subTest(folder=folder):
                 c = Config(os.path.join(os.sep, "proj", folder, "theme.config.json"), {})
                 self.assertEqual(self.norm(c.home), self.norm(os.path.join(os.sep, "proj", folder)))
+                self.assertEqual(self.norm(c.root), self.norm(os.path.join(os.sep, "proj")))
 
-    def test_home_is_the_folder_for_a_root_level_config(self):
+    def test_home_of_a_config_in_another_folder_is_theme_builder_under_it(self):
+        c = Config(os.path.join(os.sep, "proj", "custom", "theme.config.json"), {})
+        self.assertEqual(self.norm(c.home), self.norm(os.path.join(os.sep, "proj", "custom", "theme-builder")))
+        self.assertEqual(self.norm(c.root), self.norm(os.path.join(os.sep, "proj", "custom")))
+
+    def test_home_is_theme_builder_under_the_folder_for_a_root_level_config(self):
         c = Config(os.path.join(os.sep, "proj", "theme.config.json"), {})
-        self.assertEqual(self.norm(c.home), self.norm(os.path.join(os.sep, "proj")))
+        self.assertEqual(self.norm(c.home), self.norm(os.path.join(os.sep, "proj", "theme-builder")))
 
     def test_home_is_independent_of_root_option(self):
         c = Config(os.path.join(os.sep, "proj", "themeforge", "theme.config.json"), {"root": "../app"})
@@ -166,7 +172,7 @@ class HomeTests(unittest.TestCase):
         c = Config(os.path.join(os.sep, "proj", "themeforge", "theme.config.json"), {})
         self.assertEqual(self.norm(c.tokens_dir), self.norm(os.path.join(os.sep, "proj", "themeforge", "tokens")))
         c = Config(os.path.join(os.sep, "proj", "theme.config.json"), {})
-        self.assertEqual(self.norm(c.tokens_dir), self.norm(os.path.join(os.sep, "proj", "tokens")))
+        self.assertEqual(self.norm(c.tokens_dir), self.norm(os.path.join(os.sep, "proj", "theme-builder", "tokens")))
 
     def test_explicit_tokens_dir_is_relative_to_root(self):
         c = Config(os.path.join(os.sep, "proj", "themeforge", "theme.config.json"), {"tokens_dir": "design/tokens"})
@@ -208,7 +214,7 @@ class ThemeLayersTests(unittest.TestCase):
 
     def test_layer_file_naming(self):
         c = self.cfg()
-        self.assertTrue(c.layer_file("foo").endswith(os.path.join("p", "tokens", "foo.tokens.json")))
+        self.assertTrue(c.layer_file("foo").endswith(os.path.join("p", "theme-builder", "tokens", "foo.tokens.json")))
         self.assertTrue(c.layer_file("x/y.json").endswith(os.path.join("x", "y.json")))
 
     def test_section_missing_raises(self):

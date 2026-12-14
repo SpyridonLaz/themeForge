@@ -690,3 +690,97 @@ test('a rejected addUserTheme does not fire onChange', () => {
   assert.throws(() => rt.addUserTheme({ id: 'mine', vars: { light: { '--evil': '1' } } }));
   assert.equal(seen.length, 0);
 });
+
+// ---- dormant stored user themes ----
+
+const STORE_KEY = 'theme-runtime';
+const stored = (storage) => JSON.parse(storage.get(STORE_KEY));
+const dormantTheme = { id: 'old', label: 'Old', base: 'gone', vars: { light: { '--bg': '#123' } } };
+
+function withDormant(extra = {}) {
+  const storage = fakeStorage({ [STORE_KEY]: JSON.stringify({ theme: 'alpha', mode: 'light', density: 'comfortable', userThemes: [dormantTheme] }) });
+  return make({ storage, ...extra });
+}
+
+test('a stored theme whose base is missing from the manifest is not listed or applied', () => {
+  const { rt, root } = withDormant();
+  assert.deepEqual(rt.listThemes().filter((t) => t.user), []);
+  assert.throws(() => rt.setTheme('old'), /unknown theme/);
+  assert.equal(root.getAttribute('data-theme'), 'alpha');
+  assert.equal(root.props.size, 0);
+});
+
+test('a dormant theme is persisted back unchanged after any setting changes', () => {
+  const { rt, storage } = withDormant();
+  rt.setMode('dark');
+  rt.setDensity('compact');
+  rt.setTheme('beta');
+  assert.deepEqual(stored(storage).userThemes, [dormantTheme]);
+  assert.equal(stored(storage).mode, 'dark');
+});
+
+test('stored themes that the manifest cannot load stay dormant: id now built-in, no allowed vars', () => {
+  const builtinClash = { id: 'beta', label: 'B', base: 'alpha', vars: { light: { '--bg': '#111' } } };
+  const noVars = { id: 'novars', base: 'alpha', vars: { light: { '--evil': '#111' } } };
+  const storage = fakeStorage({ [STORE_KEY]: JSON.stringify({ userThemes: [builtinClash, noVars] }) });
+  const { rt } = make({ storage });
+  assert.deepEqual(rt.listThemes().filter((t) => t.user), []);
+  rt.setMode('light');
+  assert.deepEqual(stored(storage).userThemes, [builtinClash, noVars]);
+});
+
+test('a dormant theme becomes live when a later manifest can load it', () => {
+  const storage = fakeStorage({ [STORE_KEY]: JSON.stringify({ userThemes: [dormantTheme] }) });
+  make({ storage }).rt.setMode('light');
+  const manifest = { ...MANIFEST, themes: [...MANIFEST.themes, { id: 'gone', label: 'Gone' }] };
+  const { rt } = make({ storage, opts: { manifest } });
+  assert.deepEqual(rt.listThemes().filter((t) => t.user).map((t) => t.id), ['old']);
+});
+
+test('adding a theme with the same id replaces its dormant copy', () => {
+  const { rt, storage } = withDormant();
+  rt.addUserTheme({ id: 'old', label: 'New', vars: { light: { '--bg': '#abc' } } });
+  const list = stored(storage).userThemes;
+  assert.equal(list.length, 1);
+  assert.equal(list[0].label, 'New');
+  assert.equal(list[0].base, 'alpha');
+  assert.deepEqual(rt.listThemes().filter((t) => t.user).map((t) => t.id), ['old']);
+});
+
+test('removeUserTheme on a dormant theme removes it, persists and returns true', () => {
+  const { rt, storage } = withDormant();
+  assert.equal(rt.removeUserTheme('old'), true);
+  assert.deepEqual(stored(storage).userThemes, []);
+  assert.equal(rt.removeUserTheme('old'), false);
+});
+
+test('removeUserTheme of an unknown id returns false and keeps dormant entries', () => {
+  const { rt, storage } = withDormant();
+  assert.equal(rt.removeUserTheme('nope'), false);
+  rt.setMode('dark');
+  assert.deepEqual(stored(storage).userThemes, [dormantTheme]);
+});
+
+test('non-object entries in stored userThemes are dropped, not kept dormant', () => {
+  const storage = fakeStorage({ [STORE_KEY]: JSON.stringify({ userThemes: [null, 5, 'x', dormantTheme] }) });
+  const { rt } = make({ storage });
+  rt.setMode('light');
+  assert.deepEqual(stored(storage).userThemes, [dormantTheme]);
+});
+
+test('addUserTheme fires onChange even when the added theme is not active', () => {
+  const { rt } = make();
+  const seen = [];
+  rt.onChange((s) => seen.push(s.theme));
+  rt.addUserTheme({ id: 'mine', vars: { light: { '--bg': '#111' } } });
+  assert.deepEqual(seen, ['alpha']);
+});
+
+test('silent loading from storage does not fire onChange or write storage', () => {
+  const storage = fakeStorage({ [STORE_KEY]: JSON.stringify({ userThemes: [{ id: 'mine', base: 'alpha', vars: { light: { '--bg': '#111' } } }] }) });
+  const writes = [];
+  const orig = storage.set;
+  storage.set = (k, v) => { writes.push(k); orig(k, v); };
+  make({ storage });
+  assert.equal(writes.length, 0);
+});

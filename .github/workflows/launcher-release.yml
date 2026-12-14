@@ -56,13 +56,17 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install -e python
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m unittest discover -s tests
-          Push-Location js; node --test; Pop-Location
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location js; node --test; $code = $LASTEXITCODE; Pop-Location
+          if ($code) { exit $code }
 
       - name: Build
         shell: pwsh
         run: |
           python -m pip install pyinstaller
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/build-exe.ps1
 
       - name: Package

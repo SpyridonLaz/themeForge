@@ -5,7 +5,8 @@ Everything app-specific (paths, variable names, selectors, layer lists, rewrite 
 lives in that file, so the package itself never assumes one app. Paths in the config
 are relative to the project root, which is the config file's folder joined with
 "root" (default ".." for <project>/themeforge|theme-builder/theme.config.json, "." otherwise).
-Default output folders (tokens, export, mocks) sit next to the config file.
+Default output folders (tokens, export, mocks) sit next to the config file
+(for a root-level theme.config.json: in <root>/theme-builder/).
 """
 import json
 import os
@@ -23,10 +24,13 @@ class Config:
         self.path = os.path.abspath(path)
         self.data = data
         here = os.path.dirname(self.path)
-        default_root = ".." if os.path.basename(here) in HOME_DIRS else "."
+        in_home = os.path.basename(here).lower() in HOME_DIRS
+        default_root = ".." if in_home else "."
         self.root = os.path.normpath(os.path.join(here, data.get("root", default_root)))
-        self.home = here  # the config's own folder: default place for tokens, export, mocks
-        self.tokens_dir = self.p(data.get("tokens_dir", os.path.join(here, "tokens")))
+        # Default place for tokens, export, mocks: the config's own folder, or for a
+        # root-level theme.config.json <root>/theme-builder (as before the rename).
+        self.home = here if in_home else os.path.join(here, "theme-builder")
+        self.tokens_dir = self.p(data.get("tokens_dir", os.path.join(self.home, "tokens")))
 
     def p(self, rel):
         """Resolve a project-relative path."""

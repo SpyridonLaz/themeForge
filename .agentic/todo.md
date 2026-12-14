@@ -2,7 +2,6 @@
 
 ## Waiting on the user
 - [ ] Answer the open questions in `decisions.md` → Open
-- [ ] Create the private GitHub repo (or say so and the agent runs `gh repo create --private`)
 - [ ] Pick the second app to theme
 
 ## Next

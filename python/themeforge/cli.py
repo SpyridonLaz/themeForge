@@ -1,7 +1,7 @@
 """themeforge - ThemeForge command line.
 
-Project commands read theme-builder/theme.config.json (found from the current folder
-upwards, or --config). Standalone commands (tokens, audit, baseline, contrast) work on
+Project commands read themeforge/theme.config.json, or the older
+theme-builder/theme.config.json, found from the current folder upwards (or --config). Standalone commands (tokens, audit, baseline, contrast) work on
 plain files and need no config.
 """
 import argparse
@@ -149,6 +149,18 @@ def build_parser():
     return ap
 
 
+def _owns_console():
+    """True when this process is alone on its console (started by double-click or a
+    launcher), False when it was started from a terminal or a script."""
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        return ctypes.windll.kernel32.GetConsoleProcessList((ctypes.c_uint32 * 2)(), 2) == 1
+    except Exception:
+        return False
+
+
 def _double_clicked(ap):
     """Packaged exe started without arguments (e.g. OPEN in App Suite Launcher): explain, then wait."""
     exe_dir = os.path.dirname(sys.executable)
@@ -163,6 +175,8 @@ To call it from anywhere, add this folder to your PATH:
   {exe_dir}
 Also in this folder: runtime/ (JS theme switcher for apps) and skill/ (the Claude skill).
 """)
+    if not _owns_console():
+        return
     try:
         input("Press Enter to close.")
     except EOFError:
