@@ -1,6 +1,6 @@
 # Exporting the final tokens per stack
 
-Start with `tb export css` and `tb export json` (or `tb tokens final.tokens.json --css export/tokens.css --flat export/tokens.flat.json`). `tokens.flat.json` has every token resolved per mode:
+Start with `themeforge export css` and `themeforge export json` (or `themeforge tokens final.tokens.json --css export/tokens.css --flat export/tokens.flat.json`). `tokens.flat.json` has every token resolved per mode:
 `{ "light": { "color.bg.surface": "#f8fafc", … }, "dark": {…}, "compact": {…}, "spacious": {…} }`. (Here `light` holds every default value, colours and dimensions alike, so it doubles as the comfortable density. `dark`, `compact` and `spacious` hold only the tokens that change in that mode; merge them over `light`.)
 Generate the stack files from that flat JSON. Export only **semantic and component** tokens for app code; primitives stay internal unless the stack needs them (e.g. a Tailwind palette).
 

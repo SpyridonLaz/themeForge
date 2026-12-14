@@ -2,8 +2,8 @@
 """WCAG 2.x contrast checker.
 
 Usage:
-    tb contrast "#1f2937" "#ffffff"                 # one pair (fg bg)
-    tb contrast --tokens final.tokens.json [--mode dark]
+    themeforge contrast "#1f2937" "#ffffff"                 # one pair (fg bg)
+    themeforge contrast --tokens final.tokens.json [--mode dark]
         # checks every semantic text/border/action colour against every bg colour
         # using the token resolver; prints failures first.
 

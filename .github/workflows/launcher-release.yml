@@ -1,0 +1,84 @@
+# Publishes a launcher-ready release: themeforge-<version>-win-x64.zip + SHA256SUMS.txt.
+# Added by the launcher-ready skill. Contract: app-suite-launcher/docs/app-contract.md
+name: Launcher release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # create the release and upload its files
+
+env:
+  APP_ID: themeforge
+  APP_EXE: themeforge.exe
+  BUILD_OUTPUT: dist/themeforge
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The tag reaches scripts only through env (TAG, VERSION), never pasted into script text.
+      - name: Version from tag
+        id: version
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = $env:TAG -replace '^[vV]', ''
+          $num = '(0|[1-9][0-9]*)'; $pre = "($num|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+          if ($version -cnotmatch "^$num\.$num\.$num(-$pre(\.$pre)*)?$") { throw "Tag '$env:TAG' is not plain SemVer (e.g. v1.2.0, v1.2.0-beta.1)" }
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the tag matches the app's version
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          $appVersion = (Select-String -Path python/pyproject.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $pkgVersion = (Select-String -Path python/themeforge/__init__.py -Pattern '__version__\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $jsVersion = (Get-Content js/package.json -Raw | ConvertFrom-Json).version
+          foreach ($v in @($appVersion, $pkgVersion, $jsVersion)) {
+            if ($v -ne $env:VERSION) { throw "Tag says $env:VERSION but the app says pyproject=$appVersion, __version__=$pkgVersion, js=$jsVersion" }
+          }
+
+      - name: Test
+        shell: pwsh
+        run: |
+          python -m pip install -e python
+          python -m unittest discover -s tests
+          Push-Location js; node --test; Pop-Location
+
+      - name: Build
+        shell: pwsh
+        run: |
+          python -m pip install pyinstaller
+          ./scripts/build-exe.ps1
+
+      - name: Package
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: ./scripts/launcher-package.ps1 -Id $env:APP_ID -Version $env:VERSION -SourceDir $env:BUILD_OUTPUT -Exe $env:APP_EXE -OutDir dist-launcher
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          $files = Get-ChildItem dist-launcher -File | Where-Object Name -ne 'launcher-entry.json' | ForEach-Object FullName
+          $flags = @('--title', $env:TAG, '--generate-notes')
+          if ($env:VERSION -match '-') { $flags += '--prerelease' }
+          gh release create $env:TAG @files @flags

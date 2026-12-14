@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Theme editor</title>
 <!--
-  theme-builder editor template. Three slots, each found by its id attribute:
+  ThemeForge editor template. Three slots, each found by its id attribute:
   1. the script element with id token-sets: JSON { "<direction>": <merged DTCG tree>, ... }
   2. the div with id preview: the app's mock screens + component gallery
   3. the style element with id preview-css: the mock's CSS, using only var(--token-path) for themeable values
@@ -164,7 +164,7 @@
   }
   function fullCss(tree) {
     const block = (sel, theme, density) => cssFor(tree, theme, density).replace(':root', sel);
-    return `/* exported from theme-builder editor: ${state.dir} */\n` + block(':root, [data-theme="light"]', 'light', 'comfortable') +
+    return `/* exported from ThemeForge editor: ${state.dir} */\n` + block(':root, [data-theme="light"]', 'light', 'comfortable') +
       '\n' + block('[data-theme="dark"]', 'dark', 'comfortable') + '\n' + block('[data-density="compact"]', 'light', 'compact') +
       '\n' + block('[data-density="spacious"]', 'light', 'spacious') + '\n';
   }

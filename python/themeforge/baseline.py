@@ -11,7 +11,7 @@ Colour values become primitives auto-named by hue family and lightness (blue.500
 blue.500-a16 for alpha variants); semantic tokens alias them, with dark values in modes.
 Non-colour values are written directly on the semantic token (dimension, shadow...).
 
-Usage: tb baseline roles.json out.tokens.json
+Usage: themeforge baseline roles.json out.tokens.json
 """
 import colorsys
 import json
@@ -56,7 +56,7 @@ def set_path(tree, path, value):
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 2:
-        sys.exit("usage: tb baseline roles.json out.tokens.json")
+        sys.exit("usage: themeforge baseline roles.json out.tokens.json")
     with open(argv[0], encoding="utf-8") as fh:
         roles = json.load(fh)
     tree, taken, prims = {}, {}, {}

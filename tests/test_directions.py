@@ -4,7 +4,7 @@ import unittest
 
 import _util
 from _util import FixtureCase
-from themebuilder import directions
+from themeforge import directions
 
 TOKENS = os.path.join(_util.FIXTURE, "theme-builder", "tokens")
 

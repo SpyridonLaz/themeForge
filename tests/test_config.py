@@ -4,8 +4,8 @@ import tempfile
 import unittest
 
 import _util  # noqa: F401
-from themebuilder import config
-from themebuilder.config import Config, ConfigError, find_config
+from themeforge import config
+from themeforge.config import Config, ConfigError, find_config
 
 
 class FindConfigTests(unittest.TestCase):
@@ -26,6 +26,33 @@ class FindConfigTests(unittest.TestCase):
         deep = os.path.join(self.d, "a", "b", "c")
         os.makedirs(deep)
         self.assertEqual(find_config(start=deep).path, os.path.abspath(p))
+
+    def test_walks_up_to_themeforge_config(self):
+        p = self.mk("themeforge/theme.config.json")
+        deep = os.path.join(self.d, "a", "b")
+        os.makedirs(deep)
+        self.assertEqual(find_config(start=deep).path, os.path.abspath(p))
+
+    def test_themeforge_folder_preferred_over_theme_builder_in_same_dir(self):
+        self.mk("theme-builder/theme.config.json")
+        p = self.mk("themeforge/theme.config.json")
+        self.mk("theme.config.json")
+        self.assertEqual(find_config(start=self.d).path, os.path.abspath(p))
+
+    def test_theme_builder_still_found_when_no_themeforge_folder(self):
+        p = self.mk("theme-builder/theme.config.json")
+        self.assertEqual(find_config(start=self.d).path, os.path.abspath(p))
+
+    def test_candidate_order(self):
+        self.assertEqual(config.CANDIDATES, (
+            os.path.join("themeforge", "theme.config.json"),
+            os.path.join("theme-builder", "theme.config.json"),
+            "theme.config.json"))
+
+    def test_nearer_theme_builder_beats_farther_themeforge(self):
+        self.mk("themeforge/theme.config.json")
+        near = self.mk("sub/theme-builder/theme.config.json")
+        self.assertEqual(find_config(start=os.path.join(self.d, "sub")).path, os.path.abspath(near))
 
     def test_finds_plain_theme_config_at_project_root(self):
         p = self.mk("theme.config.json")
@@ -63,7 +90,7 @@ class FindConfigTests(unittest.TestCase):
             if os.path.dirname(up) == up:
                 break
             up = os.path.dirname(up)
-        with self.assertRaisesRegex(ConfigError, "no theme-builder/theme.config.json"):
+        with self.assertRaisesRegex(ConfigError, "no theme-builder/theme.config.json or themeforge/theme.config.json"):
             find_config(start=deep)
 
     def test_explicit_missing_path(self):
@@ -90,6 +117,14 @@ class RootResolutionTests(unittest.TestCase):
         c = Config(os.path.join(os.sep, "proj", "theme-builder", "theme.config.json"), {})
         self.assertEqual(os.path.normcase(c.root), os.path.normcase(os.path.abspath(os.path.join(os.sep, "proj"))))
 
+    def test_default_root_is_parent_when_folder_named_themeforge(self):
+        c = Config(os.path.join(os.sep, "proj", "themeforge", "theme.config.json"), {})
+        self.assertEqual(os.path.normcase(c.root), os.path.normcase(os.path.abspath(os.path.join(os.sep, "proj"))))
+
+    def test_explicit_root_overrides_themeforge_default(self):
+        c = Config(os.path.join(os.sep, "proj", "themeforge", "theme.config.json"), {"root": "."})
+        self.assertEqual(os.path.normcase(c.root), os.path.normcase(os.path.abspath(os.path.join(os.sep, "proj", "themeforge"))))
+
     def test_default_root_is_config_dir_otherwise(self):
         c = Config(os.path.join(os.sep, "proj", "theme.config.json"), {})
         self.assertEqual(os.path.normcase(c.root), os.path.normcase(os.path.abspath(os.path.join(os.sep, "proj"))))
@@ -107,6 +142,40 @@ class RootResolutionTests(unittest.TestCase):
         ab = os.path.abspath(os.path.join(os.sep, "x", "y"))
         self.assertEqual(c.p(ab), ab)
         self.assertEqual(c.p("a/b"), os.path.normpath(os.path.join(c.root, "a", "b")))
+
+
+class HomeTests(unittest.TestCase):
+    def norm(self, p):
+        return os.path.normcase(os.path.abspath(p))
+
+    def test_home_is_the_config_folder(self):
+        for folder in ("themeforge", "theme-builder", "custom"):
+            with self.subTest(folder=folder):
+                c = Config(os.path.join(os.sep, "proj", folder, "theme.config.json"), {})
+                self.assertEqual(self.norm(c.home), self.norm(os.path.join(os.sep, "proj", folder)))
+
+    def test_home_is_the_folder_for_a_root_level_config(self):
+        c = Config(os.path.join(os.sep, "proj", "theme.config.json"), {})
+        self.assertEqual(self.norm(c.home), self.norm(os.path.join(os.sep, "proj")))
+
+    def test_home_is_independent_of_root_option(self):
+        c = Config(os.path.join(os.sep, "proj", "themeforge", "theme.config.json"), {"root": "../app"})
+        self.assertEqual(self.norm(c.home), self.norm(os.path.join(os.sep, "proj", "themeforge")))
+
+    def test_default_tokens_dir_is_under_home(self):
+        c = Config(os.path.join(os.sep, "proj", "themeforge", "theme.config.json"), {})
+        self.assertEqual(self.norm(c.tokens_dir), self.norm(os.path.join(os.sep, "proj", "themeforge", "tokens")))
+        c = Config(os.path.join(os.sep, "proj", "theme.config.json"), {})
+        self.assertEqual(self.norm(c.tokens_dir), self.norm(os.path.join(os.sep, "proj", "tokens")))
+
+    def test_explicit_tokens_dir_is_relative_to_root(self):
+        c = Config(os.path.join(os.sep, "proj", "themeforge", "theme.config.json"), {"tokens_dir": "design/tokens"})
+        self.assertEqual(self.norm(c.tokens_dir), self.norm(os.path.join(os.sep, "proj", "design", "tokens")))
+
+    def test_layer_file_uses_home_tokens(self):
+        c = Config(os.path.join(os.sep, "proj", "themeforge", "theme.config.json"), {})
+        self.assertEqual(self.norm(c.layer_file("foo")),
+                         self.norm(os.path.join(os.sep, "proj", "themeforge", "tokens", "foo.tokens.json")))
 
 
 class ThemeLayersTests(unittest.TestCase):
@@ -139,7 +208,7 @@ class ThemeLayersTests(unittest.TestCase):
 
     def test_layer_file_naming(self):
         c = self.cfg()
-        self.assertTrue(c.layer_file("foo").endswith(os.path.join("theme-builder", "tokens", "foo.tokens.json")))
+        self.assertTrue(c.layer_file("foo").endswith(os.path.join("p", "tokens", "foo.tokens.json")))
         self.assertTrue(c.layer_file("x/y.json").endswith(os.path.join("x", "y.json")))
 
     def test_section_missing_raises(self):

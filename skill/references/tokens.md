@@ -1,6 +1,6 @@
 # Token format — 3-tier W3C Design Tokens (DTCG)
 
-One JSON file per token set. It follows the W3C Design Tokens Community Group format (`$value`, `$type`, `$description`, `{alias}` references), so Style Dictionary and other tools can read it. Modes (dark, density) live in `$extensions` because DTCG has no standard for modes yet. `tb` (the token engine in `themebuilder.tokens`) understands this convention.
+One JSON file per token set. It follows the W3C Design Tokens Community Group format (`$value`, `$type`, `$description`, `{alias}` references), so Style Dictionary and other tools can read it. Modes (dark, density) live in `$extensions` because DTCG has no standard for modes yet. `themeforge` (the token engine in `themeforge.tokens`) understands this convention.
 
 ## Tiers
 
@@ -75,7 +75,7 @@ Under `$extensions["theme-builder"]`:
 A direction is a partial token file holding only the tokens it changes. It is deep-merged over the baseline:
 
 ```bash
-tb tokens tokens/baseline.tokens.json tokens/direction-calm.tokens.json --css out.css
+themeforge tokens tokens/baseline.tokens.json tokens/direction-calm.tokens.json --css out.css
 ```
 
 Structural tokens (radius, type family/size/case, shadows, tab and selection indicators, gutters) live in a shared `structure.tokens.json` merged between the baseline and each direction: `baseline → structure → direction`. Their defaults equal the shipped app.

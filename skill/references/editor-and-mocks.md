@@ -1,6 +1,6 @@
 # Theme editor and mock directions
 
-## The editor (`theme-builder/editor.html`)
+## The editor (`themeforge/editor.html`)
 
 Start from `assets/editor-template.html`. It is a single self-contained HTML file (no build step, no external requests) that:
 
@@ -12,14 +12,14 @@ Start from `assets/editor-template.html`. It is a single self-contained HTML fil
 
 To build it:
 
-1. Copy the template to `theme-builder/editor.html`.
+1. Copy the template to `themeforge/editor.html`.
 2. Replace the JSON inside `<script id="token-sets">` with your merged token sets.
    When substituting by text or regex, match the real elements, not the template's comment. The template's comment deliberately avoids the literal tags.
 3. Replace the contents of `<div id="preview">…</div>` with the mock screen markup (see below), so the editor previews **the app**, not a generic page. Keep the `<style id="preview-css">` block for the mock's CSS. The mock's CSS must use only `var(--…)` token variables for themeable properties.
 
 The template's variable naming: the token path joined with `-`, prefixed `--`. `color.bg.surface` → `--color-bg-surface`; `button.primary.bg` → `--button-primary-bg`.
 
-## Mocks (`theme-builder/mocks/<direction>.html`)
+## Mocks (`themeforge/mocks/<direction>.html`)
 
 A mock answers "what would *my app* look like in this theme?", so faithfulness matters more than polish.
 
@@ -43,7 +43,7 @@ Put these in a shared `structure.tokens.json` (marked `proposed`), merge it betw
 
 **Component gallery** below the screens: every component from the audit in all its variants and states (default, hover, focus, disabled, error), in a grid. It is the quick check that nothing was forgotten.
 
-**Theme plumbing:** all themeable CSS uses `var(--token)`. Each mock file embeds the CSS variables for its direction (generate them with `tb tokens … --css`; `tb mocks` builds the pages and the editor from the config's `mocks` section) and has small light/dark and density toggles that set `data-theme` / `data-density` on `<html>`. Then one mock structure serves every direction, and only the variables block differs.
+**Theme plumbing:** all themeable CSS uses `var(--token)`. Each mock file embeds the CSS variables for its direction (generate them with `themeforge tokens … --css`; `themeforge mocks` builds the pages and the editor from the config's `mocks` section) and has small light/dark and density toggles that set `data-theme` / `data-density` on `<html>`. Then one mock structure serves every direction, and only the variables block differs.
 
 A practical way to produce N mocks: write the screen markup and CSS once (`mocks/_screens.html` fragment), then for each direction generate its CSS variables and wrap the fragment in a page shell with them. Use a short Python or shell step for the wrapping rather than hand-copying.
 
@@ -58,7 +58,7 @@ A practical way to produce N mocks: write the screen markup and CSS once (`mocks
 
 ## Publishing (local + artifacts)
 
-1. Write the files locally under `theme-builder/`.
+1. Write the files locally under `themeforge/`.
 2. Call the artifacts `guide` tool (topic `pages`, and `design` before styling) before the first publish in the session.
 3. Publish `editor.html` and each mock as private artifacts. Then declare `{"downloads": true}` on the editor (declare_capabilities) and republish it. The template's export code uses `claude.use('downloads')` when available and falls back to a plain download link when the file is opened locally. Titles look like `<App> theme: editor` and `<App> theme: <direction>`. When updating a mock, republish to the same artifact rather than creating a new one.
 4. Give the user a short table: direction, one-line rationale, artifact link, local path.

@@ -1,0 +1,16 @@
+{
+  "name": "ThemeForge",
+  "tagline": "Design tokens, palettes and themes for any app",
+  "description": "ThemeForge turns an existing app's look into a proper theme system. It audits the colours, sizes and fonts already in the code, formalises them as W3C design tokens with light/dark and density modes, generates alternative theme directions with mock screens and an interactive editor, and applies the chosen theme back to the app.\n\nIt is a command-line tool: run it in a terminal inside an app's folder. It works for apps in any language (exports for CSS and plain JSON today) and ships a small JavaScript runtime so an app's users can switch themes themselves.",
+  "features": [
+    { "title": "Audit what exists", "text": "Scans web, Qt, XAML, Flutter and Rust code for colours, sizes, fonts, radii and shadows, and clusters near-duplicates." },
+    { "title": "Design tokens", "text": "Primitive, semantic and component tokens in the W3C format, with light/dark and compact/comfortable/spacious modes." },
+    { "title": "Directions and mocks", "text": "Theme variations that differ in shape, type and depth, shown on the app's real screens, plus an interactive theme editor." },
+    { "title": "Apply and verify", "text": "Writes the app's stylesheet from tokens and a per-app config; verify fails a build when the generated file drifts." },
+    { "title": "Runtime switching", "text": "A dependency-free JS runtime and theme picker: themes, light/dark/system, density and users' own imported themes." },
+    { "title": "Contrast checks", "text": "WCAG contrast for every text, border and action colour against every background, in light and dark." }
+  ],
+  "platforms": ["Windows"],
+  "exe": "themeforge.exe",
+  "icon": "assets/launcher-icon.png"
+}

@@ -1,4 +1,4 @@
-"""tb - theme-builder command line.
+"""themeforge - ThemeForge command line.
 
 Project commands read theme-builder/theme.config.json (found from the current folder
 upwards, or --config). Standalone commands (tokens, audit, baseline, contrast) work on
@@ -15,9 +15,9 @@ from .config import ConfigError, find_config
 from .exporters import EXPORTERS
 
 PASSTHROUGH = {
-    "tokens": (tokens.main, "merge, validate and export token files (see tb tokens --help)"),
+    "tokens": (tokens.main, "merge, validate and export token files (see themeforge tokens --help)"),
     "audit": (extract.main, "scan a project for colours, sizes, fonts, radii, shadows"),
-    "baseline": (baseline.main, "build baseline tokens from a role map: tb baseline roles.json out.tokens.json"),
+    "baseline": (baseline.main, "build baseline tokens from a role map: themeforge baseline roles.json out.tokens.json"),
     "contrast": (contrast.main, "WCAG contrast for a colour pair or a token file"),
 }
 
@@ -37,7 +37,7 @@ def cmd_verify(a):
     if apply.verify(cfg, a.theme, a.layers):
         print(f"{os.path.relpath(apply.out_path(cfg))} is up to date")
         return 0
-    print(f"{os.path.relpath(apply.out_path(cfg))} differs from a fresh build: run tb apply", file=sys.stderr)
+    print(f"{os.path.relpath(apply.out_path(cfg))} differs from a fresh build: run themeforge apply", file=sys.stderr)
     return 1
 
 
@@ -101,7 +101,7 @@ def cmd_export(a):
         print(f"unknown format {a.format!r}; available: {', '.join(EXPORTERS)}", file=sys.stderr)
         return 2
     out_dir = cfg.p(a.out) if a.out else cfg.p(
-        (cfg.data.get("runtime") or {}).get("out_dir", "theme-builder/export") if a.format == "runtime" else "theme-builder/export")
+        (cfg.data.get("runtime") or {}).get("out_dir", os.path.join(cfg.home, "export")) if a.format == "runtime" else os.path.join(cfg.home, "export"))
     os.makedirs(out_dir, exist_ok=True)
     for name, text in EXPORTERS[a.format](cfg, a.theme).items():
         p = os.path.join(out_dir, name)
@@ -111,8 +111,8 @@ def cmd_export(a):
 
 
 def build_parser():
-    ap = argparse.ArgumentParser(prog="tb", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--version", action="version", version=f"tb {__version__}")
+    ap = argparse.ArgumentParser(prog="themeforge", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--version", action="version", version=f"themeforge {__version__}")
     sub = ap.add_subparsers(dest="cmd", metavar="<command>")
     for name, (_, help_) in PASSTHROUGH.items():
         sub.add_parser(name, help=help_, add_help=False)
@@ -149,14 +149,37 @@ def build_parser():
     return ap
 
 
+def _double_clicked(ap):
+    """Packaged exe started without arguments (e.g. OPEN in App Suite Launcher): explain, then wait."""
+    exe_dir = os.path.dirname(sys.executable)
+    ap.print_help()
+    print(f"""
+ThemeForge {__version__} is a command-line tool. Run it from a terminal inside an app's folder, e.g.
+
+  themeforge audit . --out themeforge/audit.json
+  themeforge apply
+
+To call it from anywhere, add this folder to your PATH:
+  {exe_dir}
+Also in this folder: runtime/ (JS theme switcher for apps) and skill/ (the Claude skill).
+""")
+    try:
+        input("Press Enter to close.")
+    except EOFError:
+        pass
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv and argv[0] in PASSTHROUGH:
         fn = PASSTHROUGH[argv[0]][0]
-        sys.argv = [f"tb {argv[0]}"] + argv[1:]
+        sys.argv = [f"themeforge {argv[0]}"] + argv[1:]
         r = fn(argv[1:])
         sys.exit(1 if isinstance(r, int) and r else 0)
     ap = build_parser()
+    if not argv and getattr(sys, "frozen", False):
+        _double_clicked(ap)
+        return
     a = ap.parse_args(argv)
     if not getattr(a, "fn", None):
         ap.print_help()
@@ -164,6 +187,6 @@ def main(argv=None):
     try:
         r = a.fn(a)
     except (ConfigError, apply.ApplyError, ValueError, KeyError, OSError) as e:
-        print(f"tb {a.cmd}: {e}", file=sys.stderr)
+        print(f"themeforge {a.cmd}: {e}", file=sys.stderr)
         sys.exit(1)
     sys.exit(r or 0)

@@ -10,7 +10,7 @@ REPO = os.path.dirname(HERE)
 FIXTURE = os.path.join(HERE, "fixtures", "gitforge")
 sys.path.insert(0, os.path.join(REPO, "python"))
 
-from themebuilder import config  # noqa: E402
+from themeforge import config  # noqa: E402
 
 
 class FixtureCase(unittest.TestCase):

@@ -1,14 +1,17 @@
-"""Per-project configuration: <project>/theme-builder/theme.config.json.
+"""Per-project configuration: <project>/themeforge/theme.config.json
+(older apps: <project>/theme-builder/theme.config.json, still found).
 
 Everything app-specific (paths, variable names, selectors, layer lists, rewrite rules)
 lives in that file, so the package itself never assumes one app. Paths in the config
 are relative to the project root, which is the config file's folder joined with
-"root" (default ".." for theme-builder/theme.config.json, "." otherwise).
+"root" (default ".." for <project>/themeforge|theme-builder/theme.config.json, "." otherwise).
+Default output folders (tokens, export, mocks) sit next to the config file.
 """
 import json
 import os
 
-CANDIDATES = (os.path.join("theme-builder", "theme.config.json"), "theme.config.json")
+HOME_DIRS = ("themeforge", "theme-builder")
+CANDIDATES = tuple(os.path.join(d, "theme.config.json") for d in HOME_DIRS) + ("theme.config.json",)
 
 
 class ConfigError(Exception):
@@ -20,9 +23,10 @@ class Config:
         self.path = os.path.abspath(path)
         self.data = data
         here = os.path.dirname(self.path)
-        default_root = ".." if os.path.basename(here) == "theme-builder" else "."
+        default_root = ".." if os.path.basename(here) in HOME_DIRS else "."
         self.root = os.path.normpath(os.path.join(here, data.get("root", default_root)))
-        self.tokens_dir = self.p(data.get("tokens_dir", "theme-builder/tokens"))
+        self.home = here  # the config's own folder: default place for tokens, export, mocks
+        self.tokens_dir = self.p(data.get("tokens_dir", os.path.join(here, "tokens")))
 
     def p(self, rel):
         """Resolve a project-relative path."""
@@ -87,7 +91,7 @@ def find_config(explicit=None, start=None):
                 break
             d = os.path.dirname(d)
         if not path:
-            raise ConfigError("no theme-builder/theme.config.json found here or in a parent folder")
+            raise ConfigError("no theme-builder/theme.config.json or themeforge/theme.config.json found here or in a parent folder")
     with open(path, encoding="utf-8") as fh:
         try:
             data = json.load(fh)

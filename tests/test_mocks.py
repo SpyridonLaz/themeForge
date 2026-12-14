@@ -5,7 +5,7 @@ import unittest
 
 import _util  # noqa: F401
 from _util import FixtureCase
-from themebuilder import mocks
+from themeforge import mocks
 
 
 class MocksBuildTests(FixtureCase):
@@ -107,7 +107,7 @@ class MocksBuildTests(FixtureCase):
         self.assertEqual(len(pages), len(self.cfg.themes))
 
     def test_missing_mocks_section_raises(self):
-        from themebuilder.config import ConfigError
+        from themeforge.config import ConfigError
         del self.cfg.data["mocks"]
         with self.assertRaises(ConfigError):
             mocks.build(self.cfg)

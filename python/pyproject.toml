@@ -3,17 +3,18 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "themebuilder"
+name = "themeforge"
 version = "0.1.0"
 description = "Design tokens, palettes and themes for any app, plus runtime theme switching"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
-tb = "themebuilder.cli:main"
+themeforge = "themeforge.cli:main"
+tb = "themeforge.cli:main"
 
 [tool.setuptools]
-packages = ["themebuilder", "themebuilder.exporters"]
+packages = ["themeforge", "themeforge.exporters"]
 
 [tool.setuptools.package-data]
-themebuilder = ["assets/*"]
+themeforge = ["assets/*"]

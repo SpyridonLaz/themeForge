@@ -1,5 +1,5 @@
 ---
-name: theme-builder
+name: themeforge
 description: Build a theme builder / design system on top of an EXISTING app, starting from what is already there. First audits the current theme and GUI layout (source code, config files, a running app, a live website the user names, or screenshots), turns it into 3-tier W3C design tokens, then generates an interactive theme editor plus as many mock directions as the user wants (the app's own screens rebuilt + a component gallery), lets the user decide, and only then refines and applies the chosen theme to the stack (CSS/Tailwind, React/Vue/Svelte, Laravel, Electron/Tauri, Qt6 QSS/QML, WPF/WinUI XAML, Flutter, egui, iced, Slint, Dioxus). Use this whenever the user wants to re-theme, restyle, rebrand, add dark mode or density modes to, "make a theme editor for", extract a design system or design tokens from, or modernize the look of an app or website that already exists — local or on the web — even if they never say "theme builder" or "design tokens".
 ---
 
@@ -13,18 +13,18 @@ The workflow has seven phases. Do them in order — each phase produces somethin
 0 Intake → 1 Audit (read-only) → 2 Baseline tokens → 3 Editor + mocks ⟲ → 4 User decides → 5 Refine → 6 Apply (ask how) → 7 Hand off
 ```
 
-**Tooling.** Every step runs through the `tb` CLI (Python 3.10+, no dependencies). If `tb --version` fails, install it once from the theme-builder project: `pip install -e <Projects>/theme-builder/python`. Never copy the scripts into the app.
+**Tooling.** Every step runs through the `themeforge` CLI (Python 3.10+, no dependencies). If `themeforge --version` fails, install it once from the ThemeForge project: `pip install -e <Projects>/themeforge/python`. Never copy the scripts into the app.
 
-Everything the skill writes goes in a `theme-builder/` folder at the project root (or in the session folder if there is no project, e.g. a live website only):
+Everything the skill writes goes in a `themeforge/` folder at the project root (apps themed before the rename keep `theme-builder/`; `themeforge` finds either) (or in the session folder if there is no project, e.g. a live website only):
 
 ```
-theme-builder/
+themeforge/
 ├── audit.md              # human-readable audit
-├── audit.json            # raw extracted values (from tb audit + browser/screenshot findings)
+├── audit.json            # raw extracted values (from themeforge audit + browser/screenshot findings)
 ├── theme.config.json     # everything app-specific: paths, variable names, layers, themes, rewrite rules
 ├── tokens/
 │   ├── baseline.tokens.json      # existing theme, formalised, values untouched
-│   ├── directions.json   # compact direction spec → tb directions writes direction-<name>.tokens.json
+│   ├── directions.json   # compact direction spec → themeforge directions writes direction-<name>.tokens.json
 │   ├── direction-<name>.tokens.json  # one per mock direction (overrides on top of baseline)
 │   └── final.tokens.json         # after refinement
 ├── editor.html           # interactive theme editor
@@ -53,13 +53,13 @@ Do not modify the app in this phase. Gather evidence from every source available
 2. **Read existing theme config first** — Tailwind config, CSS custom properties, theme.ts / MUI / Chakra themes, SCSS variables, XAML ResourceDictionaries, QSS files, QML singletons, `egui::Visuals`, iced `Palette`, Slint globals, Flutter `ThemeData`. These are the app's declared design decisions and get priority over scattered literals.
 3. **Scan source for literals** with the bundled script — it finds colours, sizes, fonts, radii, shadows across languages, counts usage and clusters near-duplicates:
    ```bash
-   tb audit <project-path> --out theme-builder/audit.json
+   themeforge audit <project-path> --out themeforge/audit.json
    ```
 4. **Inspect the running app / live site** with the browser tools (navigate the pages from intake, run the computed-style snippet in `references/audit-web.md`, take a screenshot of each screen). For desktop apps, take screenshots (computer-use, or ask the user for them).
    - Look for the project's own dev harness first (a screenshot script, a fixture generator, Playwright/Electron test helpers). Running the app on a throwaway fixture with its own harness gives real screens without touching the user's data. Point it at a temporary profile (e.g. Electron `app.setPath('userData', tmp)`), so the user's saved settings aren't changed.
    - For HTML-rendered apps (web, Electron, Tauri), also save each key screen's rendered DOM (`document.getElementById('app').outerHTML` or similar). The mocks can then reuse the real markup, which makes them exact.
 5. **Map the layout**: regions (header, sidebar, toolbar, content, footer, panels), grid/column structure, max widths, breakpoints, the navigation pattern, and the component inventory (buttons, inputs, cards, tables, tabs, dialogs, menus…) with how many variants each has.
-6. **Write `theme-builder/audit.md`** using this structure:
+6. **Write `themeforge/audit.md`** using this structure:
    ```
    # Theme audit — <app>
    ## Stack & sources used
@@ -71,7 +71,7 @@ Do not modify the app in this phase. Gather evidence from every source available
    ## Modes                  (light/dark present? density?)
    ## Issues                 (near-duplicate values, contrast failures, hard-coded values bypassing the theme, inconsistencies)
    ```
-   Run `tb contrast` on the main text/background pairs so contrast issues are measured, not guessed.
+   Run `themeforge contrast` on the main text/background pairs so contrast issues are measured, not guessed.
 
 **Decision point 1:** Summarise the audit in a few lines and confirm with the user that it captures the app correctly (e.g. "Is #2563EB really your brand primary, or a leftover?"). Fix the audit before moving on — every later phase is built on it.
 
@@ -84,11 +84,11 @@ Formalise the existing theme as 3-tier W3C Design Tokens (DTCG) **without changi
 - **Component** tier: per-component tokens that reference semantics (`button.primary.bg`, `card.radius`…), only for components found in the audit.
 - **Modes**: light + dark, and density (compact / comfortable / spacious). If a mode doesn't exist in the app, generate a *proposed* one and mark each such token with `"$extensions": {"theme-builder": {"proposed": true}}` so the user can see what was invented versus found.
 
-When the app already has a theme (CSS variables, a theme file), write a role map (`semantic path → {light, dark, source}` plus dimensions with proposed `compact`/`spacious` values) and generate the file with `tb baseline theme-builder/tokens/roles.json theme-builder/tokens/baseline.tokens.json`. It auto-names colour primitives by hue and lightness, then aliases the roles to them. Then check that every resolved value still equals the original.
+When the app already has a theme (CSS variables, a theme file), write a role map (`semantic path → {light, dark, source}` plus dimensions with proposed `compact`/`spacious` values) and generate the file with `themeforge baseline themeforge/tokens/roles.json themeforge/tokens/baseline.tokens.json`. It auto-names colour primitives by hue and lightness, then aliases the roles to them. Then check that every resolved value still equals the original.
 
 Validate and flatten with:
 ```bash
-tb tokens theme-builder/tokens/baseline.tokens.json --check
+themeforge tokens themeforge/tokens/baseline.tokens.json --check
 ```
 
 Near-duplicates (e.g. `#3B82F6` and `#3B83F5`) stay separate here. Merging them is a refinement, and refinements wait for the user's decision.
@@ -97,10 +97,10 @@ Near-duplicates (e.g. `#3B82F6` and `#3B83F5`) stay separate here. Merging them 
 
 Read `references/editor-and-mocks.md` before building. Summary:
 
-- **Editor** (`theme-builder/editor.html`): built from `assets/editor-template.html`. It loads a token set and renders controls (colour pickers, scale sliders, font selects, radius/spacing sliders), a light/dark toggle, a density toggle, a direction switcher, and a live preview. Every visual property in the preview reads from CSS custom properties generated from tokens, so tweaks show instantly. It exports the edited tokens as `.tokens.json` and CSS.
-- **Mocks** (`theme-builder/mocks/<direction>.html`): for each direction, the 1–3 key screens from intake **rebuilt faithfully** in HTML/CSS — same layout regions, same content, same component inventory — plus a component gallery of everything found in the audit. For native desktop apps the mock is an HTML approximation of the native screen; say so, so nobody mistakes it for pixel-exact.
+- **Editor** (`themeforge/editor.html`): built from `assets/editor-template.html`. It loads a token set and renders controls (colour pickers, scale sliders, font selects, radius/spacing sliders), a light/dark toggle, a density toggle, a direction switcher, and a live preview. Every visual property in the preview reads from CSS custom properties generated from tokens, so tweaks show instantly. It exports the edited tokens as `.tokens.json` and CSS.
+- **Mocks** (`themeforge/mocks/<direction>.html`): for each direction, the 1–3 key screens from intake **rebuilt faithfully** in HTML/CSS — same layout regions, same content, same component inventory — plus a component gallery of everything found in the audit. For native desktop apps the mock is an HTML approximation of the native screen; say so, so nobody mistakes it for pixel-exact.
 - **Directions**: each is a small override file on top of the baseline (`direction-<name>.tokens.json`). Direction 1 is always "Current" (the baseline as-is), so the user can compare against what they have today. Give each other direction a short descriptive name and a one-line rationale tied to the audit ("Calmer — reduces the 9 accent colours to 3, softens radii"). Directions must differ in **structure, not just colour**: shape, type, depth, indicators, layout and density. That only works if the mocks' stylesheet reads structural tokens too, so tokenise radii, fonts, label case, shadows, tab/selection indicators and gutters before building directions (see `references/editor-and-mocks.md` → structure layer), then compare screenshots of each direction against Current before showing them.
-- **Output to both places**: write the files locally in `theme-builder/`, and publish the editor and each mock as a private Claude artifact (call the artifacts `guide` tool before the first publish). Declare the `downloads` capability on the editor artifact so its Export buttons work there. Give the user the links and local paths.
+- **Output to both places**: write the files locally in `themeforge/`, and publish the editor and each mock as a private Claude artifact (call the artifacts `guide` tool before the first publish). Declare the `downloads` capability on the editor artifact so its Export buttons work there. Give the user the links and local paths.
 - **Check before showing**: screenshot the "Current" mock next to the real app. It should match closely. If it doesn't, the mock isn't faithful yet.
 - **Scrub before publishing**: rendered screens often hold local paths, user names or repository names. Replace them with neutral text before anything becomes an artifact.
 
@@ -116,11 +116,11 @@ Now improve the chosen token set, and show every change:
 
 - Merge near-duplicate values (ΔE < ~3 for colours, ±1px for sizes) into one token.
 - Fill gaps in scales (a full 50–950 ramp per hue, a consistent spacing and type scale).
-- Fix contrast: body text ≥ 4.5:1, large text and UI components ≥ 3:1 (WCAG AA), in both light and dark. Re-run `tb check --strict`.
+- Fix contrast: body text ≥ 4.5:1, large text and UI components ≥ 3:1 (WCAG AA), in both light and dark. Re-run `themeforge check --strict`.
 - Complete dark mode and density modes; clear the `proposed` flag on anything the user accepted.
 - Remove tokens nothing uses.
 
-Present the changes as a table (`token | before | after | why`) and get approval. Write `theme-builder/tokens/final.tokens.json` and update the editor/artifact so the user can see the refined result.
+Present the changes as a table (`token | before | after | why`) and get approval. Write `themeforge/tokens/final.tokens.json` and update the editor/artifact so the user can see the refined result.
 
 ## Phase 6 — Apply (ask each time)
 
@@ -128,17 +128,17 @@ Ask the user how to apply, every time — don't carry over last time's answer:
 
 1. **Git branch + diff review** — create a branch, write the theme files, replace hard-coded values in the code with token references, show the diff; commit only when the user says so.
 2. **Theme files only** — write the exported theme files into the project; the user wires them in.
-3. **Nothing in the project** — keep the exports in `theme-builder/export/` and the artifacts.
+3. **Nothing in the project** — keep the exports in `themeforge/export/` and the artifacts.
 
-Generate the stack's theme files with `tb export css|json` (CSS variables; flat JSON per mode, readable from any language) plus the stack-specific exporter in `references/exporters.md` (Tailwind, SCSS, TS theme objects, QSS/QML, XAML, Flutter, egui, iced, Slint). When replacing literals in code, work from the `audit.json` locations and replace a value only where it maps unambiguously to a token; list the ones you left alone and why.
+Generate the stack's theme files with `themeforge export css|json` (CSS variables; flat JSON per mode, readable from any language) plus the stack-specific exporter in `references/exporters.md` (Tailwind, SCSS, TS theme objects, QSS/QML, XAML, Flutter, egui, iced, Slint). When replacing literals in code, work from the `audit.json` locations and replace a value only where it maps unambiguously to a token; list the ones you left alone and why.
 
 ### Config-driven apply (web stacks)
 
-For CSS-based apps, put the app-specific glue in `theme-builder/theme.config.json` instead of writing a script: `themes` (id → layer list), `css.var_map` (app variable → token), `css.extra_tokens`, `css.rewrite` (sized / replace / regex / map steps that point literals at tokens), `css.append`. Then `tb apply [--theme id]` writes the stylesheet from the hand-written base file and `tb verify` (in the app's tests) fails when it drifts. See `references/config.md`.
+For CSS-based apps, put the app-specific glue in `themeforge/theme.config.json` instead of writing a script: `themes` (id → layer list), `css.var_map` (app variable → token), `css.extra_tokens`, `css.rewrite` (sized / replace / regex / map steps that point literals at tokens), `css.append`. Then `themeforge apply [--theme id]` writes the stylesheet from the hand-written base file and `themeforge verify` (in the app's tests) fails when it drifts. See `references/config.md`.
 
 ### Phase 6b — Runtime theme switching (ask)
 
-Ask whether the app's users should switch themes themselves. If yes, ask which themes ship, list them under `runtime.themes`, and run `tb export runtime` (one `themes.css` scoped by `data-theme` / `data-mode` / `data-density`, plus `themes.json`). Wire in `@spylaz/theme-runtime` (`createThemeRuntime({ manifest })`, optional `<theme-picker>`), and replace any old light/dark toggle with `setMode`. See `references/runtime.md`.
+Ask whether the app's users should switch themes themselves. If yes, ask which themes ship, list them under `runtime.themes`, and run `themeforge export runtime` (one `themes.css` scoped by `data-theme` / `data-mode` / `data-density`, plus `themes.json`). Wire in `@spylaz/themeforge-runtime` (`createThemeRuntime({ manifest })`, optional `<theme-picker>`), and replace any old light/dark toggle with `setMode`. See `references/runtime.md`.
 
 ## Phase 7 — Hand off
 
@@ -146,8 +146,8 @@ Summarise: where the tokens and exports live, the artifact links, what changed i
 
 ## Ground rules
 
-- **Read-only until Phase 6.** Audit, tokens, editor and mocks live in `theme-builder/`; the app's own files are untouched until the user picks an apply option.
+- **Read-only until Phase 6.** Audit, tokens, editor and mocks live in `themeforge/`; the app's own files are untouched until the user picks an apply option.
 - **Only browse what the user named.** Visit the URLs they gave and in-app navigation on the same site; don't crawl the wider web. If a page needs a login, ask the user to sign in themselves in the browser pane — never type their password.
-- **Respect git state.** If the project is a git repository, ask which branch the `theme-builder/` output goes on before writing it, and commit nothing unless the user asks.
+- **Respect git state.** If the project is a git repository, ask which branch the `themeforge/` output goes on before writing it, and commit nothing unless the user asks.
 - **Found vs invented.** Always keep it visible which values came from the app and which the skill proposed.
 - **Faithful mocks.** A mock that loses the app's layout makes the theme comparison meaningless. Reproduce structure and content; vary only what the theme controls.

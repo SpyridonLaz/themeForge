@@ -1,7 +1,7 @@
 import unittest
 
 import _util  # noqa: F401  (sets sys.path)
-from themebuilder import rewrite
+from themeforge import rewrite
 
 
 class SizedTests(unittest.TestCase):

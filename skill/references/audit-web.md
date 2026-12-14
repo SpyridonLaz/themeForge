@@ -19,7 +19,7 @@ Record whether the app has a dark mode, how it is toggled (class, attribute, med
 
 ## 2. Literal scan
 
-Run `tb audit <project>` over the project. It skips `node_modules`, build output and lock files. Then look at the top of each category: high-count values are the de facto theme; values used once or twice are either one-offs or mistakes.
+Run `themeforge audit <project>` over the project. It skips `node_modules`, build output and lock files. Then look at the top of each category: high-count values are the de facto theme; values used once or twice are either one-offs or mistakes.
 
 ## 3. Running app or live website
 

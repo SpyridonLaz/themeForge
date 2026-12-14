@@ -1,6 +1,6 @@
 // <theme-picker>: drop-in theme, mode and density selectors for a theme runtime.
 //
-//   import { defineThemePicker } from '@spylaz/theme-runtime/picker';
+//   import { defineThemePicker } from '@spylaz/themeforge-runtime/picker';
 //   defineThemePicker(runtime);            // then <theme-picker density></theme-picker>
 // Attribute "density" adds the density selector. Labels can be changed with the
 // attributes label-theme, label-mode, label-density.

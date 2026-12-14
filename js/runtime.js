@@ -1,7 +1,7 @@
-// @spylaz/theme-runtime: switch theme-builder themes at runtime. No dependencies.
+// @spylaz/themeforge-runtime: switch ThemeForge themes at runtime. No dependencies.
 //
-// Load the generated themes.css (tb export runtime), then:
-//   import { createThemeRuntime } from '@spylaz/theme-runtime';
+// Load the generated themes.css (themeforge export runtime), then:
+//   import { createThemeRuntime } from '@spylaz/themeforge-runtime';
 //   const rt = createThemeRuntime({ manifest });          // manifest = themes.json contents
 //   rt.setTheme('deep-teal'); rt.setMode('system'); rt.setDensity('compact');
 //

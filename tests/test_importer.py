@@ -5,7 +5,7 @@ import unittest
 
 import _util  # noqa: F401
 from _util import FixtureCase
-from themebuilder import importer, tokens
+from themeforge import importer, tokens
 
 THEME = "crisp"  # base_layers + direction-crisp + refine-crisp, as in the legacy suite
 

@@ -106,7 +106,7 @@ def build(cfg):
     title = m.get("title", "App")
     app_css = tokenized_css(cfg)
     body = screens_html(cfg) + (_read(cfg.p(m["gallery"])) if m.get("gallery") else "")
-    out_dir = cfg.p(m.get("out_dir", "theme-builder/mocks"))
+    out_dir = cfg.p(m.get("out_dir", os.path.join(cfg.home, "mocks")))
     files, sets = {}, {}
     if m.get("tokenized_css_out"):
         files[cfg.p(m["tokenized_css_out"])] = app_css
@@ -126,7 +126,7 @@ def build(cfg):
     search = html.escape(m.get("editor_search", f"Interactive theme editor for {title}."))
     tpl = tpl.replace("<title>Theme editor</title>", f"<title>{html.escape(title)} theme editor</title>\n<meta name=\"claude:search\" content=\"{search}\">")
     tpl = tpl.replace(">Theme editor</h1>", f">{html.escape(title)} theme</h1>")
-    files[cfg.p(m.get("editor_out", "theme-builder/editor.html"))] = tpl
+    files[cfg.p(m.get("editor_out", os.path.join(cfg.home, "editor.html")))] = tpl
     return files
 
 

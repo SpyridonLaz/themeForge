@@ -3,7 +3,7 @@
 cluster near-duplicates. Read-only. Works across web, Qt, XAML, Flutter and Rust code.
 
 Usage:
-    tb audit <project-path> [--out audit.json] [--max-locations 8]
+    themeforge audit <project-path> [--out audit.json] [--max-locations 8]
 
 Output JSON:
     { "files_scanned": N,
@@ -24,7 +24,7 @@ from collections import defaultdict
 SKIP_DIRS = {
     "node_modules", ".git", "dist", "build", "out", "target", ".next", ".nuxt", ".svelte-kit",
     "vendor", "bin", "obj", ".venv", "venv", "__pycache__", ".idea", ".vscode", "coverage",
-    ".dart_tool", "Pods", "theme-builder",
+    ".dart_tool", "Pods", "theme-builder", "themeforge",
 }
 EXTS = {
     ".css", ".scss", ".sass", ".less", ".styl", ".html", ".htm", ".vue", ".svelte", ".astro",

@@ -4,7 +4,7 @@ import unittest
 
 import _util
 from _util import FixtureCase
-from themebuilder import apply
+from themeforge import apply
 
 EXPECTED = os.path.join(_util.FIXTURE, "expected", "styles.css")
 
@@ -84,7 +84,7 @@ class GoldenTests(FixtureCase):
         return dict(re.findall(r"^\s+(--[\w-]+):\s*(.*);$", block, re.M))
 
     def test_default_mode_light_writes_light_in_root(self):
-        from themebuilder.tokens import flatten_modes, load_merged
+        from themeforge.tokens import flatten_modes, load_merged
         self.cfg.data["css"]["default_mode"] = "light"
         css = apply.build(self.cfg)
         self.assertIn("  /* light */", css)
@@ -97,7 +97,7 @@ class GoldenTests(FixtureCase):
         self.assertIn("--bg", var_map)
 
     def test_default_mode_dark_writes_dark_values_in_root_and_light_diff_in_light_block(self):
-        from themebuilder.tokens import flatten_modes, load_merged
+        from themeforge.tokens import flatten_modes, load_merged
         css_cfg = self.cfg.data["css"]
         css_cfg["default_mode"] = "dark"
         css_cfg["extra_tokens"] = [*css_cfg["extra_tokens"], "button.primary.bg"]
@@ -115,7 +115,7 @@ class GoldenTests(FixtureCase):
         self.assertIn("  /* dark */", css)
 
     def test_default_mode_dark_root_holds_dark_canvas(self):
-        from themebuilder.tokens import flatten_modes, load_merged
+        from themeforge.tokens import flatten_modes, load_merged
         css = apply.build(self.cfg)  # fixture default is dark
         fl = flatten_modes(load_merged(self.cfg.theme_files(None)))
         self.assertEqual(self._decls(self._root_block(css))["--bg"].lower(), str(fl["dark"]["color.bg.canvas"]).lower())
@@ -166,13 +166,13 @@ class BlockStripTests(FixtureCase):
 
 class ApplyErrorTests(FixtureCase):
     def test_unknown_theme(self):
-        from themebuilder.config import ConfigError
+        from themeforge.config import ConfigError
         with self.assertRaisesRegex(ConfigError, "unknown theme"):
             apply.build(self.cfg, "nope")
 
     def test_missing_layer_file(self):
         os.remove(os.path.join(self.root, "theme-builder", "tokens", "indigo.tokens.json"))
-        from themebuilder.config import ConfigError
+        from themeforge.config import ConfigError
         with self.assertRaisesRegex(ConfigError, "missing token file"):
             apply.build(self.cfg)
 

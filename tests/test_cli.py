@@ -12,7 +12,7 @@ ENV = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONPATH": os.path.join(_ut
 
 class CliCase(FixtureCase):
     def tb(self, *args, cwd=None):
-        return subprocess.run([sys.executable, "-m", "themebuilder", *args], cwd=cwd or self.root,
+        return subprocess.run([sys.executable, "-m", "themeforge", *args], cwd=cwd or self.root,
                               env=ENV, capture_output=True, text=True, encoding="utf-8")
 
 
@@ -21,7 +21,7 @@ class VerifyApplyTests(CliCase):
         self.write("src/renderer/styles.css", "stale\n")
         r = self.tb("verify")
         self.assertEqual(r.returncode, 1, r.stderr)
-        self.assertIn("tb apply", r.stderr)
+        self.assertIn("themeforge apply", r.stderr)
 
     def test_apply_then_verify_exit_0(self):
         r = self.tb("apply")
@@ -67,7 +67,7 @@ class VerifyApplyTests(CliCase):
         empty = os.path.join(self._tmp, "empty")
         os.makedirs(empty)
         r = self.tb("verify", cwd=empty)
-        if r.returncode != 1 and "no theme-builder" not in r.stderr:
+        if r.returncode != 1 and "no theme-builder/theme.config.json" not in r.stderr:
             self.skipTest("a config exists above the temp dir")
         self.assertEqual(r.returncode, 1)
         self.assertNotIn("Traceback", r.stderr)
@@ -78,7 +78,83 @@ class VerifyApplyTests(CliCase):
     def test_version(self):
         r = self.tb("--version")
         self.assertEqual(r.returncode, 0)
-        self.assertRegex(r.stdout, r"^tb \d")
+        self.assertRegex(r.stdout, r"^themeforge \d")
+
+
+class AliasAndRenamedHomeTests(CliCase):
+    def run_script(self, name, *args):
+        import shutil
+        exe = shutil.which(name)
+        if not exe:
+            self.skipTest(f"{name} is not on PATH")
+        return subprocess.run([exe, *args], cwd=self.root, env=ENV, capture_output=True, text=True, encoding="utf-8")
+
+    def test_themeforge_script_prints_version(self):
+        r = self.run_script("themeforge", "--version")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertRegex(r.stdout, r"^themeforge \d")
+
+    def test_tb_alias_still_works(self):
+        r = self.run_script("tb", "--version")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertRegex(r.stdout, r"^themeforge \d")
+
+    def test_tb_alias_verifies_like_themeforge(self):
+        self.assertEqual(self.run_script("themeforge", "apply").returncode, 0)
+        self.assertEqual(self.run_script("tb", "verify").returncode, 0)
+
+    def test_messages_name_themeforge_not_tb(self):
+        self.write("src/renderer/styles.css", "stale\n")
+        r = self.tb("verify")
+        self.assertNotIn("run tb ", r.stderr)
+
+    def test_not_found_message_names_both_folders(self):
+        empty = os.path.join(self._tmp, "empty2")
+        os.makedirs(empty)
+        r = self.tb("verify", cwd=empty)
+        if r.returncode == 0:
+            self.skipTest("a config exists above the temp dir")
+        self.assertIn("theme-builder/theme.config.json", r.stderr)
+        self.assertIn("themeforge/theme.config.json", r.stderr)
+
+    def _move_home(self):
+        import shutil
+        old = os.path.join(self.root, "theme-builder")
+        new = os.path.join(self.root, "themeforge")
+        shutil.move(old, new)
+        cfgp = os.path.join(new, "theme.config.json")
+        with open(cfgp, encoding="utf-8") as fh:
+            text = fh.read().replace("theme-builder/", "themeforge/")
+        with open(cfgp, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return new
+
+    def test_themeforge_folder_project_applies_and_verifies(self):
+        self._move_home()
+        r = self.tb("apply")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.tb("verify").returncode, 0)
+        with open(os.path.join(_util.FIXTURE, "expected", "styles.css"), "rb") as fh:
+            expected = fh.read().split(b"\n", 1)[1]  # first line is the header text, which the move rewrote
+        self.assertEqual(self.read("src/renderer/styles.css").split(b"\n", 1)[1], expected)
+
+    def test_default_output_folders_follow_the_config_home(self):
+        home = self._move_home()
+        self.assertEqual(self.tb("export", "css", "--theme", "crisp").returncode, 0)
+        self.assertTrue(os.path.isfile(os.path.join(home, "export", "crisp.tokens.css")))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "theme-builder")))
+        r = self.tb("mocks")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.isfile(os.path.join(home, "editor.html")))
+        self.assertTrue(os.path.isfile(os.path.join(home, "mocks", "crisp.html")))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "theme-builder")))
+
+    def test_import_in_themeforge_project_writes_into_its_tokens_folder(self):
+        home = self._move_home()
+        src = self.write("exp.tokens.css", ":root { --color-text-primary: #111111; }\n")
+        r = self.tb("import", src, "mine", "--theme", "crisp")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.isfile(os.path.join(home, "tokens", "mine.tokens.json")))
 
 
 class ExportCliTests(CliCase):
@@ -172,7 +248,7 @@ class ImportCliTests(CliCase):
 
 class OtherCommandTests(CliCase):
     def _merged_file(self, fail):
-        from themebuilder import tokens
+        from themeforge import tokens
         m = tokens.load_merged(self.cfg.theme_files("crisp"))
         if fail:  # text and canvas/surface backgrounds all the same grey: contrast must fail
             def leaves(n, path):
@@ -251,7 +327,7 @@ class ContrastMainTests(FixtureCase):
     def run_main(self, argv):
         import contextlib
         import io
-        from themebuilder import contrast
+        from themeforge import contrast
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             r = contrast.main(argv)
@@ -264,7 +340,7 @@ class ContrastMainTests(FixtureCase):
 
     def test_tokens_mode_returns_failure_count_matching_report(self):
         import re
-        from themebuilder import tokens
+        from themeforge import tokens
         p = os.path.join(self._tmp, "merged.json")
         with open(p, "w", encoding="utf-8") as fh:
             json.dump(tokens.load_merged(self.cfg.theme_files("crisp")), fh)
