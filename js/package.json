@@ -1,6 +1,6 @@
 {
   "name": "@spylaz/themeforge-runtime",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Runtime theme switching for apps themed with ThemeForge: themes, light/dark/system, density, user themes, <theme-picker>.",
   "type": "module",
   "main": "runtime.js",

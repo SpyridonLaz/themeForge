@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "themeforge"
-version = "0.1.0"
+version = "0.1.1"
 description = "Design tokens, palettes and themes for any app, plus runtime theme switching"
 requires-python = ">=3.10"
 dependencies = []
