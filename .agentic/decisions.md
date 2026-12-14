@@ -15,7 +15,7 @@ Never re-propose a rejected or superseded idea without new information.
 |---|---|---|
 | 2026-12-14 | Skill + CLI + runtime theme switching, in one project | User choice |
 | 2026-12-14 | One private GitHub repo with `python/`, `js/`, `skill/` | User choice |
-| 2026-12-14 | Names: Python `themebuilder`, CLI `tb`, npm `@spylaz/theme-runtime` | User choice |
+| 2026-12-14 | Names: ThemeForge; Python `themeforge`, CLI `themeforge` (alias `tb`), npm `@spylaz/themeforge-runtime`, skill `themeforge` | User choice (renamed from theme-builder the same day) |
 | 2026-12-14 | Must cover every app language (Python, C#, Rust, Electron/JS…) through exporters | User choice |
 | 2026-12-14 | App-specific glue becomes per-project `theme.config.json` | Plan; keeps the core stack-neutral |
 | 2026-12-14 | GitForge is the first consumer and the golden test | Plan |

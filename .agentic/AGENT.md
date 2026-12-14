@@ -1,12 +1,12 @@
-# AGENT.md — theme-builder agent entry point
+# AGENT.md — ThemeForge agent entry point
 
-theme-builder is a theming toolkit for the user's own apps (and Claude working on them). It turns any app's existing look into 3-tier W3C design tokens, explores directions, and exports themes for every stack, plus a runtime so end users can switch themes.
+ThemeForge is a theming toolkit for the user's own apps (and Claude working on them). It turns any app's existing look into 3-tier W3C design tokens, explores directions, and exports themes for every stack, plus a runtime so end users can switch themes.
 
 ## Parts
 | Folder | What | Status |
 |---|---|---|
-| `python/` | `themebuilder` package + `tb` CLI | being ported from GitForge |
-| `js/` | `@spylaz/theme-runtime` + `<theme-picker>` | not started |
+| `python/` | `themeforge` package + `themeforge` CLI | being ported from GitForge |
+| `js/` | `@spylaz/themeforge-runtime` + `<theme-picker>` | not started |
 | `skill/` | Claude skill (SKILL.md + references) | being ported |
 
 ## Reading order
@@ -30,7 +30,7 @@ theme-builder is a theming toolkit for the user's own apps (and Claude working o
 ## How to run
 ```powershell
 pip install -e python
-tb --help
+themeforge --help
 python -m unittest discover -s tests
 ```
 
