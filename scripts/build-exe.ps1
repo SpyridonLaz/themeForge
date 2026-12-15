@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 # PyInstaller logs to stderr; Windows PowerShell 5.1 would turn that into a terminating error.
 $ErrorActionPreference = 'Continue'
-python -m PyInstaller --noconfirm --clean --onedir --console --name themeforge `
+python -m PyInstaller --noconfirm --clean --onedir --console --name themeforge --icon "$PWD/assets/launcher-icon.ico" `
   --distpath dist --workpath build/pyinstaller --specpath build `
   --paths python --add-data "$PWD/python/themeforge/assets;themeforge/assets" `
   scripts/themeforge_entry.py 2>&1 | ForEach-Object { "$_" }
