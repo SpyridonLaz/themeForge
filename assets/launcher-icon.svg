@@ -2,12 +2,12 @@
   <title>ThemeForge - Designer</title>
   <defs>
     <linearGradient id="background" x2=".4" y2="1">
-      <stop stop-color="#283552"/>
-      <stop offset="1" stop-color="#091224"/>
+      <stop stop-color="#93452a"/>
+      <stop offset="1" stop-color="#321616"/>
     </linearGradient>
   </defs>
   <rect width="100" height="100" rx="23" fill="url(#background)"/>
-  <g transform="translate(50 44) scale(.96)" fill="#161f33">
+  <g transform="translate(50 44) scale(.96)" fill="#2a1a1c">
     <rect x="-39" y="-32" width="78" height="64" rx="8" fill="#fffaf1"/>
     <rect x="-34" y="-17" width="68" height="44" rx="3"/>
     <circle cx="-29" cy="-25" r="2.5"/>
@@ -17,7 +17,7 @@
   <rect x="42" y="33" width="35" height="8" rx="3" fill="#ffca73"/>
   <rect x="42" y="46" width="24" height="6" rx="3" fill="#fffaf1"/>
   <g transform="translate(58 80) scale(.57) rotate(12)">
-    <g fill="#161f33">
+    <g fill="#2a1a1c">
       <rect x="-13" y="-59" width="26" height="71" rx="6" transform="rotate(-42)"/>
       <rect x="-13" y="-59" width="26" height="71" rx="6" transform="rotate(-14)"/>
       <rect x="-13" y="-59" width="26" height="71" rx="6" transform="rotate(14)"/>
@@ -27,6 +27,6 @@
     <rect x="-10" y="-56" width="20" height="65" rx="4" fill="#ff8b45" transform="rotate(-14)"/>
     <rect x="-10" y="-56" width="20" height="65" rx="4" fill="#ee5356" transform="rotate(14)"/>
     <rect x="-10" y="-56" width="20" height="65" rx="4" fill="#fffaf1" transform="rotate(42)"/>
-    <circle r="4.7" fill="#161f33"/>
+    <circle r="4.7" fill="#2a1a1c"/>
   </g>
 </svg>
