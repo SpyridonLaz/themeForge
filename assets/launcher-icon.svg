@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
-  <title>ThemeForge - Live theme</title>
+  <title>ThemeForge - Midnight Merge</title>
   <defs>
     <linearGradient id="background" x2=".4" y2="1">
-      <stop stop-color="#492f3b"/>
-      <stop offset="1" stop-color="#1b1323"/>
+      <stop stop-color="#283552"/>
+      <stop offset="1" stop-color="#091224"/>
     </linearGradient>
   </defs>
   <rect width="100" height="100" rx="23" fill="url(#background)"/>
-  <g transform="translate(50 50) scale(1.04)" fill="#291b26">
+  <g transform="translate(50 50) scale(1.04)" fill="#161f33">
     <rect x="-39" y="-32" width="78" height="64" rx="8" fill="#ff8b45"/>
     <rect x="-34" y="-17" width="68" height="44" rx="3"/>
     <circle cx="-29" cy="-25" r="2.5"/>
@@ -19,6 +19,6 @@
     <rect x="-10" y="-56" width="20" height="65" rx="4" fill="#ff8b45"/>
     <rect x="-10" y="-56" width="20" height="65" rx="4" fill="#ee5356" transform="rotate(23)"/>
     <rect x="-10" y="-56" width="20" height="65" rx="4" fill="#ff739c" transform="rotate(46)"/>
-    <circle r="4.7" fill="#291b26"/>
+    <circle r="4.7" fill="#161f33"/>
   </g>
 </svg>
